@@ -3,16 +3,8 @@ name: Flutter CI
 on:
   push:
     branches: [ "main" ]
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
   pull_request:
     branches: [ "main" ]
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
 
 jobs:
   build:
@@ -50,4 +42,4 @@ jobs:
 
       - name: 🏗️ Build Android APK (Debug)
         # This step verifies Gradle configuration and Kotlin compilation
-        run: flutter build apk --debug --android-skip-build-dependency-validation
+        run: flutter build apk --debug

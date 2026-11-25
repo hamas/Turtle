@@ -333,21 +333,19 @@ class _HomePageState extends ConsumerState<HomePage> {
                 '$sanitizedTitle.${bestStream.container.toLowerCase()}';
 
             final service = ref.read(downloadServiceProvider);
-            final streamTag = int.tryParse(bestStream.id);
-            if (streamTag != null) {
-              await service.startDownload(
-                filename,
-                videoId: info.videoId,
-                streamTag: streamTag,
-                thumbnailUrl: info.thumbnailUrl,
-              );
-            } else {
-              // Should not happen if id is properly set from tag
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Error parsing stream ID')),
-              );
-              return;
-            }
+            // Quick download - use url directly, audio merging handled if needed by service if we implement auto-logic
+            // But here we had logic to pick best muxed.
+            // If we have 'bestStream', checking if it's muxed or not.
+            // _getBestMuxedStream returns a VideoStreamInfo.
+            // If it's from 'muxedStreams', likely no audio merge needed.
+
+            await service.startDownload(
+              filename,
+              videoId: info.videoId,
+              url: bestStream.url,
+              // streamTag removed
+              thumbnailUrl: info.thumbnailUrl,
+            );
 
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(

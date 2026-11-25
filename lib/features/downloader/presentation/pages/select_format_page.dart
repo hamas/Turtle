@@ -340,7 +340,7 @@ class _SelectFormatPageState extends ConsumerState<SelectFormatPage> {
   void _handleDownload(BuildContext context, WidgetRef ref) async {
     final info = ref.read(mediaInfoProvider);
     final selectedId = ref.read(selectedStreamIdProvider);
-    final selectedType = ref.read(selectedStreamTypeProvider);
+    // selectedType removed as unused
 
     if (info == null || selectedId == null) {
       ScaffoldMessenger.of(
@@ -349,25 +349,20 @@ class _SelectFormatPageState extends ConsumerState<SelectFormatPage> {
       return;
     }
 
-    String extension = '';
+    // Find selected stream info
+    // Find selected stream info
+    // Cast to dynamic to allow property access on mixed types (Video/AudioStreamInfo)
+    final s =
+        (info.videoOnlyStreams.firstWhereOrNull((s) => s.id == selectedId) ??
+                info.muxedStreams.firstWhereOrNull((s) => s.id == selectedId) ??
+                info.audioOnlyStreams.firstWhereOrNull(
+                  (s) => s.id == selectedId,
+                ))
+            as dynamic;
 
-    if (selectedType == 'audio') {
-      final s = info.audioOnlyStreams.firstWhereOrNull(
-        (s) => s.id == selectedId,
-      );
-      if (s == null) return;
-      extension = s.container.toLowerCase();
-    } else if (selectedType == 'muxed') {
-      final s = info.muxedStreams.firstWhereOrNull((s) => s.id == selectedId);
-      if (s == null) return;
-      extension = s.container.toLowerCase();
-    } else {
-      final s = info.videoOnlyStreams.firstWhereOrNull(
-        (s) => s.id == selectedId,
-      );
-      if (s == null) return;
-      extension = s.container.toLowerCase();
-    }
+    if (s == null) return;
+
+    final String extension = s.container.toLowerCase();
 
     final sanitizedTitle = info.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
     final filename = '$sanitizedTitle.$extension';
@@ -378,10 +373,19 @@ class _SelectFormatPageState extends ConsumerState<SelectFormatPage> {
     final streamTag = int.tryParse(selectedId);
 
     if (streamTag != null) {
+      // Find URLs
+
+      String? audioUrl;
+      // If Video Only, find best audio
+      if (info.videoOnlyStreams.any((vs) => vs.id == selectedId)) {
+        audioUrl = info.audioOnlyStreams.firstOrNull?.url;
+      }
+
       await service.startDownload(
         filename,
         videoId: info.videoId,
-        streamTag: streamTag,
+        url: s.url,
+        audioUrl: audioUrl,
         thumbnailUrl: info.thumbnailUrl,
       );
     } else {

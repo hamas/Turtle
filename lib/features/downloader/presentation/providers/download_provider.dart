@@ -53,9 +53,6 @@ class DownloadNotifier extends Notifier<Map<String, double>> {
       // Database record deletion is handled by DownloadService for internal tasks presumably,
       // or we can just ensure UI state is cleared.
       // FileDownloader().database.deleteRecordWithId(task.taskId);
-      // Manual tasks might not be in DB?
-      // If we want history, we should insert into DB manually if FileDownloader didn't do it.
-      // For now, let's just clear progress state.
     }
 
     if (update.status.isFinalState) {
@@ -63,6 +60,12 @@ class DownloadNotifier extends Notifier<Map<String, double>> {
       newState.remove(update.task.taskId);
       state = newState;
       ref.invalidate(downloadHistoryProvider);
+    }
+  }
+
+  void onTaskProgressUpdate(TaskProgressUpdate update) {
+    if (state.containsKey(update.task.taskId)) {
+      state = {...state, update.task.taskId: update.progress};
     }
   }
 }

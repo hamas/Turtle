@@ -1,0 +1,22 @@
+PODS:
+  - dart_dlp (1.0.0):
+    - Flutter
+  - Flutter (1.0.0)
+
+DEPENDENCIES:
+  - dart_dlp (from `.symlinks/plugins/dart_dlp/ios`)
+  - Flutter (from `Flutter`)
+
+EXTERNAL SOURCES:
+  dart_dlp:
+    :path: ".symlinks/plugins/dart_dlp/ios"
+  Flutter:
+    :path: Flutter
+
+SPEC CHECKSUMS:
+  dart_dlp: bdb5d9e8dab5193aa0b5c203e872bc9937c74644
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+
+PODFILE CHECKSUM: 3ba3a73b1b12adcf321a227a745625fe0888cc82
+
+COCOAPODS: 1.17.0

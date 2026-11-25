@@ -42,6 +42,46 @@ Future<void> _requestPermissions() async {
   }
 }
 
+ColorScheme? _toFlutterColorScheme(dynamic dynamicScheme) {
+  if (dynamicScheme == null) return null;
+  if (dynamicScheme is ColorScheme) return dynamicScheme;
+  try {
+    return ColorScheme(
+      brightness: dynamicScheme.brightness as Brightness,
+      primary: dynamicScheme.primary as Color,
+      onPrimary: dynamicScheme.onPrimary as Color,
+      primaryContainer: dynamicScheme.primaryContainer as Color?,
+      onPrimaryContainer: dynamicScheme.onPrimaryContainer as Color?,
+      secondary: dynamicScheme.secondary as Color,
+      onSecondary: dynamicScheme.onSecondary as Color,
+      secondaryContainer: dynamicScheme.secondaryContainer as Color?,
+      onSecondaryContainer: dynamicScheme.onSecondaryContainer as Color?,
+      tertiary: dynamicScheme.tertiary as Color?,
+      onTertiary: dynamicScheme.onTertiary as Color?,
+      tertiaryContainer: dynamicScheme.tertiaryContainer as Color?,
+      onTertiaryContainer: dynamicScheme.onTertiaryContainer as Color?,
+      error: dynamicScheme.error as Color,
+      onError: dynamicScheme.onError as Color,
+      errorContainer: dynamicScheme.errorContainer as Color?,
+      onErrorContainer: dynamicScheme.onErrorContainer as Color?,
+      surface: dynamicScheme.surface as Color,
+      onSurface: dynamicScheme.onSurface as Color,
+      surfaceContainerHighest: dynamicScheme.surfaceContainerHighest as Color?,
+      onSurfaceVariant: dynamicScheme.onSurfaceVariant as Color?,
+      outline: dynamicScheme.outline as Color?,
+      outlineVariant: dynamicScheme.outlineVariant as Color?,
+      shadow: dynamicScheme.shadow as Color?,
+      scrim: dynamicScheme.scrim as Color?,
+      inverseSurface: dynamicScheme.inverseSurface as Color?,
+      onInverseSurface: dynamicScheme.onInverseSurface as Color?,
+      inversePrimary: dynamicScheme.inversePrimary as Color?,
+      surfaceTint: dynamicScheme.surfaceTint as Color?,
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
 class TurtleApp extends ConsumerWidget {
   const TurtleApp({super.key});
 
@@ -50,14 +90,17 @@ class TurtleApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     return DynamicColorBuilder(
-      builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
+      builder: (lightDynamic, darkDynamic) {
+        final lightColorScheme = _toFlutterColorScheme(lightDynamic);
+        final darkColorScheme = _toFlutterColorScheme(darkDynamic);
+
         // Create themes using dynamic colors if available, otherwise fallback to default seed
-        final lightTheme = lightDynamic != null
-            ? AppTheme.createTheme(lightDynamic)
+        final lightTheme = lightColorScheme != null
+            ? AppTheme.createTheme(lightColorScheme)
             : AppTheme.lightTheme;
 
-        final darkTheme = darkDynamic != null
-            ? AppTheme.createTheme(darkDynamic)
+        final darkTheme = darkColorScheme != null
+            ? AppTheme.createTheme(darkColorScheme)
             : AppTheme.darkTheme;
 
         return MaterialApp(
